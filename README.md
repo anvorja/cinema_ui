@@ -75,7 +75,10 @@ pnpm dev   # → http://localhost:5173
 - **En `main` se usa merge commit:** cada release o hotfix queda visible como una unidad.
 - **Releases por temporada:** cada diseño vive en su rama `temporada/*` y se etiqueta ahí con
   [versionado semántico](https://semver.org/lang/es/) (`v1.0.0` Glass, `v2.0.0` Tablero). En producción se
-  despliega la rama de la temporada activa; una corrección común se aplica en cada rama.
+  despliega la rama de la temporada activa.
+- **Todo cambio va a todas las temporadas:** una funcionalidad, corrección o cambio de información no está
+  terminado hasta estar en `temporada/tablero` **y** en `temporada/glass`, aunque solo una esté en
+  producción. Así, cuando se lance la otra, no le faltará nada.
 
 ```bash
 git switch develop && git pull
@@ -83,6 +86,22 @@ git switch -c feature/mi-cambio
 # ...commits...
 git push -u origin feature/mi-cambio   # abrir PR hacia develop → Squash and merge
 ```
+
+### Llevar un cambio a las dos temporadas
+
+1. Entra a `develop` como cualquier `feature/*`.
+2. Se abre un PR hacia cada rama de temporada con ese mismo commit, adaptando el diseño si hace falta:
+
+```bash
+git fetch origin
+git switch -c feature/mi-cambio-tablero origin/temporada/tablero
+git cherry-pick <commit en develop>   # PR hacia temporada/tablero
+
+git switch -c feature/mi-cambio-glass origin/temporada/glass
+git cherry-pick <commit en develop>   # PR hacia temporada/glass
+```
+
+3. Con los PR fusionados, se publica una versión nueva de cada temporada (por ejemplo `v2.1.0` y `v1.1.0`).
 
 ## CI/CD
 
