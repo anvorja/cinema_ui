@@ -1,7 +1,8 @@
 name: CI/CD
 
-# CI en cada PR a main/develop. Los rulesets exigen como status checks los jobs "Lint", "Calidad y build", "Imagen Docker":
+# CI en cada PR a main, develop o temporada/*. Los rulesets exigen como status checks los jobs "Lint", "Calidad y build", "Imagen Docker":
 # si se renombra uno, actualizar .github/rulesets/*.json.
+# En temporada/* solo corren los checks: no se publica imagen.
 # CD, tras pasar los checks, con la misma imagen que probó CI (no se reconstruye):
 #   push a develop → Docker Hub `develop` + `<sha>`
 #   push a main    → Docker Hub `latest` + `<sha>`
@@ -10,9 +11,9 @@ name: CI/CD
 # Secrets: DOCKER_USERNAME, DOCKER_TOKEN.
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main, develop, 'temporada/**']
   push:
-    branches: [main, develop]
+    branches: [main, develop, 'temporada/**']
   workflow_dispatch:
 
 concurrency:

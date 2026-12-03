@@ -68,13 +68,14 @@ pnpm dev   # → http://localhost:5173
 | `feature/*` | `develop` | `develop`                | **Squash**       | Una funcionalidad o cambio: `feature/mi-cambio`. |
 | `release/*` | `develop` | `main` y luego `develop` | **Merge** a `main`; **Squash** a `develop` | Preparar una versión: `release/1.0.0`. Solo ajustes finales. |
 | `hotfix/*`  | `main`    | `main` y luego `develop` | **Merge** a `main`; **Squash** a `develop` | Corrección urgente en producción. |
+| `temporada/*` | `develop` | — | **Squash** (recibe PRs) | Diseño de una temporada, listo para producción: `temporada/glass`, `temporada/tablero`. |
 
 - **Nadie hace push directo** a `main` ni a `develop`: todo entra por pull request, con los checks de CI en verde.
 - **En `develop` se usa squash:** cada feature queda como un solo commit con el título del PR.
 - **En `main` se usa merge commit:** cada release o hotfix queda visible como una unidad.
-- **Todavía no hay releases:** la app no está completa, así que `main` se queda como está hasta el
-  primer `release/*`. Desde entonces, cada versión se etiqueta en `main` (`git tag -a v1.0.0`) con
-  [versionado semántico](https://semver.org/lang/es/).
+- **Releases por temporada:** cada diseño vive en su rama `temporada/*` y se etiqueta ahí con
+  [versionado semántico](https://semver.org/lang/es/) (`v1.0.0` Glass, `v2.0.0` Tablero). En producción se
+  despliega la rama de la temporada activa; una corrección común se aplica en cada rama.
 
 ```bash
 git switch develop && git pull
@@ -85,7 +86,7 @@ git push -u origin feature/mi-cambio   # abrir PR hacia develop → Squash and m
 
 ## CI/CD
 
-GitHub Actions (`.github/workflows/`) corre en cada PR hacia `main` o `develop`. Los rulesets exigen
+GitHub Actions (`.github/workflows/`) corre en cada PR hacia `main`, `develop` o `temporada/*`. Los rulesets exigen
 estos checks; si se renombra un job, hay que actualizar `.github/rulesets/*.json`.
 
 | Check | Qué revisa |
