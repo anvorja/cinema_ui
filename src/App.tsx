@@ -22,6 +22,7 @@ import SettingsPage from "./pages/SettingsPage.jsx";
 import CardRechargePage from "./pages/CardRechargePage";
 import CardRechargePaymentPage from "./pages/CardRechargePaymentPage";
 import PaymentResultPage from "./pages/PaymentResultPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 import PaymentsHistoryPage from "./pages/PaymentsHistoryPage";
 import AuthProvider from "./components/providers/AuthProvider.jsx";
 import ScrollToTop from "./components/layout/ScrollToTop.jsx";
@@ -55,6 +56,7 @@ function App() {
                                 <Route path="payment-success" element={<PaymentSuccessPage />} />
                                 {/* Wompi devuelve aquí (PAYMENTS_REDIRECT_URL de payment-service) */}
                                 <Route path="pago/resultado" element={<PaymentResultPage />} />
+                                <Route path="reset-password" element={<ResetPasswordPage />} />
                                 <Route path="/profile" element={<ProfilePage />} />
                                 <Route path="/profile/purchases" element={<TransactionsPage />} />
                                 <Route path="/profile/transactions" element={<TransactionsPage />} />

@@ -159,6 +159,10 @@ export const authService = {
     return response.data;
   },
 
+  resetPassword: async (token, newPassword) => {
+    await api.post('/auth/password-reset/confirm', { token, new_password: newPassword });
+  },
+
   verifyToken: async () => {
     const response = await api.get('/auth/verify-token');
     return response.data;
