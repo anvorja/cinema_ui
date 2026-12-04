@@ -10,13 +10,18 @@ import { LoginModal } from '../auth/LoginModal.jsx';
 import { RegisterModal } from '../auth/RegisterModal.jsx';
 import LoadingSpinner from '../common/LoadingSpinner';
 import ShowtimeButton from './ShowtimeButton';
+import { usePricing } from '../../hooks/usePricing';
 import ShowDatePicker from './ShowDatePicker';
+import { formatCOP } from '../../utils/formatCOP';
 import { longDay } from '../../utils/showDates';
 
 const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurchase, onShowtimeSelect, ..._rest }: { theaters: any; movieId: any; movie: any; canPurchase?: any; onShowtimeSelect?: (theater: any, showtime: any) => void; [key: string]: any }) => {
   const navigate = useNavigate();
   const { startBooking } = useBooking();
   const { isAuthenticated } = useAuth();
+  // El precio depende de la película y de la silla, no del formato: lo decide el backend.
+  const { data: pricing } = usePricing(movieId);
+  const ticketPrices = pricing?.ticket_prices;
   const { showtimes, dates, selectedDate, setSelectedDate, loading: showtimesLoading } = useMovieShowtimes(movieId);
 
   // If the theaters prop is empty, derive theater list from showtimes data
@@ -142,6 +147,7 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
                           <li key={showtime.id}>
                             <ShowtimeButton
                               showtime={showtime}
+                              price={ticketPrices?.general}
                               onSelect={(st) => handleShowtimeSelect(theater, st)}
                               isSelected={selectedShowtime?.id === showtime.id && selectedTheater?.id === theater.id}
                             />
@@ -163,7 +169,8 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
       </div>
 
       <p className="mt-6 max-w-5xl text-sm text-board-mute">
-        Los horarios se actualizan en tiempo real. El precio puede variar según el formato (IMAX, 3D). Elige una función para escoger tus sillas.
+        {ticketPrices && `El precio es el de una silla General; la Preferencial cuesta ${formatCOP(ticketPrices.preferential)}. `}
+        Elige una función para escoger tus sillas.
       </p>
     </section>
 
