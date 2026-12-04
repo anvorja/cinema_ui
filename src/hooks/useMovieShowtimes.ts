@@ -1,51 +1,52 @@
 // src/hooks/useMovieShowtimes.js
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import bookingService from '../services/bookingService';
+import { isoDay } from '../utils/showDates';
 
+// Días que se pueden comprar, contando hoy.
+const DAYS_ON_SALE = 7;
+
+/** Funciones de una película por fecha. showtimes son las de selectedDate, agrupadas por cine. */
 export const useMovieShowtimes = (movieId) => {
-  const [showtimes, setShowtimes] = useState({});
+  const [backendShowtimes, setBackendShowtimes] = useState([]);
+  const [chosenDate, setSelectedDate] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchShowtimes = async () => {
-      if (!movieId) return;
+    if (!movieId) return;
+    // Si se cambia de película antes de que responda, esa respuesta ya no sirve.
+    let current = true;
 
+    const fetchShowtimes = async () => {
       setLoading(true);
       setError(null);
-
-      try {
-        // Usar fecha local (no UTC) para evitar desfase de zona horaria
-        const now = new Date();
-        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        const response = await bookingService.getShowtimes(movieId, today);
-
-        if (response.success && Array.isArray(response.data)) {
-          setShowtimes(transformBackendShowtimes(response.data));
-        } else {
-          console.warn('No showtimes data from backend:', response.message);
-          setShowtimes({});
-        }
-
-      } catch (err) {
-        console.error('Error fetching showtimes:', err);
-        setError(err.message);
-        setShowtimes({});
-      } finally {
-        setLoading(false);
-      }
+      const response = await bookingService.getShowtimes(movieId, isoDay(), isoDay(DAYS_ON_SALE - 1));
+      if (!current) return;
+      setBackendShowtimes(response.success && Array.isArray(response.data) ? response.data : []);
+      setError(response.success ? null : response.message);
+      setLoading(false);
     };
 
     fetchShowtimes();
+    return () => { current = false; };
   }, [movieId]);
 
-  // Funciones utilitarias
-  const getShowtimeById = (theaterId, showtimeId) => {
-    const theaterShowtimes = showtimes[theaterId];
-    if (!theaterShowtimes) return null;
+  const dates: string[] = useMemo(
+    () => [...new Set(backendShowtimes.map(st => st.show_date))].sort(),
+    [backendShowtimes]
+  );
+  // Sin elegir, la primera fecha con funciones: si hoy ya no quedan, mañana.
+  const selectedDate = dates.includes(chosenDate) ? chosenDate : dates[0] ?? null;
 
-    return theaterShowtimes.times.find(time => time.id === parseInt(showtimeId));
-  };
+  const showtimes = useMemo(
+    () => transformBackendShowtimes(backendShowtimes.filter(st => st.show_date === selectedDate)),
+    [backendShowtimes, selectedDate]
+  );
+
+  // Busca en todas las fechas: la función puede no ser de la que se está viendo.
+  const getShowtimeById = (theaterId, showtimeId) =>
+    transformBackendShowtimes(backendShowtimes)[theaterId]?.times.find(time => time.id === parseInt(showtimeId)) ?? null;
 
   const getAvailableShowtimes = (theaterId) => {
     const theaterShowtimes = showtimes[theaterId];
@@ -63,6 +64,9 @@ export const useMovieShowtimes = (movieId) => {
 
   return {
     showtimes,
+    dates,
+    selectedDate,
+    setSelectedDate,
     loading,
     error,
     getShowtimeById,

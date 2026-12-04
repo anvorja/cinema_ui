@@ -10,12 +10,14 @@ import { LoginModal } from '../auth/LoginModal.jsx';
 import { RegisterModal } from '../auth/RegisterModal.jsx';
 import LoadingSpinner from '../common/LoadingSpinner';
 import ShowtimeButton from './ShowtimeButton';
+import ShowDatePicker from './ShowDatePicker';
+import { longDay } from '../../utils/showDates';
 
 const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurchase, onShowtimeSelect, ..._rest }: { theaters: any; movieId: any; movie: any; canPurchase?: any; onShowtimeSelect?: (theater: any, showtime: any) => void; [key: string]: any }) => {
   const navigate = useNavigate();
   const { startBooking } = useBooking();
   const { isAuthenticated } = useAuth();
-  const { showtimes, loading: showtimesLoading } = useMovieShowtimes(movieId);
+  const { showtimes, dates, selectedDate, setSelectedDate, loading: showtimesLoading } = useMovieShowtimes(movieId);
 
   // If the theaters prop is empty, derive theater list from showtimes data
   const effectiveTheaters = useMemo(() => {
@@ -81,6 +83,8 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
         </div>
       )}
 
+      {dates.length > 0 && <ShowDatePicker dates={dates} selected={selectedDate} onSelect={setSelectedDate} />}
+
       <div className="max-w-5xl space-y-5">
         {effectiveTheaters.map((theater) => {
           const theaterShowtimes = showtimes[theater.id];
@@ -119,7 +123,7 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
                 <div id={panelId} className="border-t border-board-line2">
                   <div className="flex items-center justify-between px-4 py-2 font-data text-xs text-board-mute">
                     <span className="uppercase">
-                      Hoy · {new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' })}
+                      {selectedDate && longDay(selectedDate)}
                     </span>
                     {hasShowtimes && <span>{theaterShowtimes.times.filter(t => t.available).length} con sillas</span>}
                   </div>
@@ -148,7 +152,7 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
                   ) : (
                     <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
                       <TicketIcon className="h-8 w-8 text-board-mute" />
-                      <p className="font-board text-xl font-semibold tracking-wide uppercase text-board-ink2">Sin funciones hoy</p>
+                      <p className="font-board text-xl font-semibold tracking-wide uppercase text-board-ink2">Sin funciones</p>
                     </div>
                   )}
                 </div>
