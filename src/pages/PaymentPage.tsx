@@ -5,6 +5,7 @@
 // crea la compra, se espera a que el inventario reserve los asientos y a que
 // payment-service prepare el cobro, y se redirige a Wompi. Wompi devuelve a
 // /pago/resultado (PaymentResultPage).
+import { numericDay } from '../utils/showDates';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
@@ -208,7 +209,7 @@ const PaymentPage = () => {
                   <div className="mt-2 space-y-0.5 font-data text-xs text-board-ink2">
                     <p>{theater.name}</p>
                     <p>{showtime.time} · {showtime.format}</p>
-                    <p>{new Date(selectedDate).toLocaleDateString('es-CO')}</p>
+                    {selectedDate && <p>{numericDay(selectedDate)}</p>}
                     {selectedSeats?.length > 0 && <p className="text-board-ink">Sillas {selectedSeats.join(', ')}</p>}
                   </div>
                 </div>
