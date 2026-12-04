@@ -3,12 +3,12 @@ import api, { movieService, purchaseService } from './api';
 
 class BookingService {
   // 🎬 Obtener horarios de una película
-  async getShowtimes(movieId, selectedDate = null) {
+  async getShowtimes(movieId, startDate = null, endDate = startDate) {
     try {
       const params: Record<string, unknown> = {};
-      if (selectedDate) {
-        params.start_date = selectedDate;
-        params.end_date = selectedDate;
+      if (startDate) {
+        params.start_date = startDate;
+        params.end_date = endDate;
       }
 
       const response = await movieService.getShowtimes(movieId, params);

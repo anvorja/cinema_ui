@@ -11,12 +11,14 @@ import { LoginModal } from '../auth/LoginModal.jsx';
 import { RegisterModal } from '../auth/RegisterModal.jsx';
 import LoadingSpinner from '../common/LoadingSpinner';
 import ShowtimeButton from './ShowtimeButton';
+import ShowDatePicker from './ShowDatePicker';
+import { longDay } from '../../utils/showDates';
 
 const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurchase, onShowtimeSelect, ..._rest }: { theaters: any; movieId: any; movie: any; canPurchase?: any; onShowtimeSelect?: (theater: any, showtime: any) => void; [key: string]: any }) => {
   const navigate = useNavigate();
   const { startBooking } = useBooking();
   const { isAuthenticated } = useAuth();
-  const { showtimes, loading: showtimesLoading } = useMovieShowtimes(movieId);
+  const { showtimes, dates, selectedDate, setSelectedDate, loading: showtimesLoading } = useMovieShowtimes(movieId);
 
   // If the theaters prop is empty, derive theater list from showtimes data
   const effectiveTheaters = useMemo(() => {
@@ -93,6 +95,8 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
           </div>
         )}
 
+        {dates.length > 0 && <ShowDatePicker dates={dates} selected={selectedDate} onSelect={setSelectedDate} />}
+
         <div className="max-w-4xl mx-auto space-y-6">
           {effectiveTheaters.map((theater) => {
             const theaterShowtimes = showtimes[theater.id];
@@ -152,11 +156,8 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
                   <div className="px-6 pb-5 border-t border-white/10">
                     <div className="pt-4">
                       <div className="flex items-center justify-between mb-3">
-                        <h4 className="text-white/90 text-sm font-semibold flex items-center gap-2">
-                          Hoy ·
-                          <span className="text-white/50 font-normal">
-                            {new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })}
-                          </span>
+                        <h4 className="text-white/90 text-sm font-semibold first-letter:uppercase">
+                          {selectedDate && longDay(selectedDate)}
                         </h4>
                         {hasShowtimes && (
                           <span className="text-xs text-white/40">
@@ -192,7 +193,7 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
                       ) : (
                         <div className="flex flex-col items-center gap-2 py-8 text-center">
                           <TicketIcon className="w-10 h-10 text-white/20" />
-                          <p className="text-white/50 text-sm">Sin funciones disponibles hoy</p>
+                          <p className="text-white/50 text-sm">Sin funciones disponibles</p>
                         </div>
                       )}
                     </div>
