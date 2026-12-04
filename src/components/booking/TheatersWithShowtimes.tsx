@@ -11,13 +11,18 @@ import { LoginModal } from '../auth/LoginModal.jsx';
 import { RegisterModal } from '../auth/RegisterModal.jsx';
 import LoadingSpinner from '../common/LoadingSpinner';
 import ShowtimeButton from './ShowtimeButton';
+import { usePricing } from '../../hooks/usePricing';
 import ShowDatePicker from './ShowDatePicker';
+import { formatCOP } from '../../utils/formatCOP';
 import { longDay } from '../../utils/showDates';
 
 const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurchase, onShowtimeSelect, ..._rest }: { theaters: any; movieId: any; movie: any; canPurchase?: any; onShowtimeSelect?: (theater: any, showtime: any) => void; [key: string]: any }) => {
   const navigate = useNavigate();
   const { startBooking } = useBooking();
   const { isAuthenticated } = useAuth();
+  // El precio depende de la película y de la silla, no del formato: lo decide el backend.
+  const { data: pricing } = usePricing(movieId);
+  const ticketPrices = pricing?.ticket_prices;
   const { showtimes, dates, selectedDate, setSelectedDate, loading: showtimesLoading } = useMovieShowtimes(movieId);
 
   // If the theaters prop is empty, derive theater list from showtimes data
@@ -181,6 +186,7 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
                               <ShowtimeButton
                                 key={showtime.id}
                                 showtime={showtime}
+                                price={ticketPrices?.general}
                                 onSelect={(st) => handleShowtimeSelect(theater, st)}
                                 isSelected={
                                   selectedShowtime?.id === showtime.id &&
@@ -212,7 +218,9 @@ const TheatersWithShowtimes = ({ theaters, movieId, movie, canPurchase: _canPurc
             </h3>
             <div className="text-sm text-white/70 space-y-1">
               <p>• Los horarios se actualizan en tiempo real</p>
-              <p>• Precios pueden variar según formato (IMAX, 3D, etc.)</p>
+              {ticketPrices && (
+                <p>• El precio es el de una silla General; la Preferencial cuesta {formatCOP(ticketPrices.preferential)}</p>
+              )}
               <p>• Selecciona un horario para continuar con tu reserva</p>
             </div>
           </GlassCard>
