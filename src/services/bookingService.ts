@@ -1,6 +1,20 @@
 // src/services/bookingService.js - VERSIÓN FINAL CORRECTA SEGÚN EL BACKEND
 import api, { movieService, purchaseService } from './api';
 
+// Si se corta la conexión y la persona vuelve a pagar lo mismo, el backend
+// reconoce el intento por esta clave y no crea otra compra.
+let attempt = { purchase: '', key: '' };
+
+function attemptKey(payload: object): string {
+  const purchase = JSON.stringify(payload);
+  if (attempt.purchase !== purchase) {
+    // crypto.randomUUID no existe en http://lvh.me (desarrollo)
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    attempt = { purchase, key: Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('') };
+  }
+  return attempt.key;
+}
+
 class BookingService {
   // 🎬 Obtener horarios de una película
   async getShowtimes(movieId, startDate = null, endDate = startDate) {
@@ -147,7 +161,9 @@ class BookingService {
       console.log('🚀 Payload CORRECTO enviado a /purchases:', purchasePayload);
 
       // Usar API directa en lugar del purchaseService
-      const response = await api.post('/purchases', purchasePayload);
+      const response = await api.post('/purchases', purchasePayload, {
+        headers: { 'Idempotency-Key': attemptKey(purchasePayload) },
+      });
 
       console.log('✅ Respuesta de /purchases:', response.data);
 
