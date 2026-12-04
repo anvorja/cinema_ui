@@ -1,6 +1,7 @@
 // src/pages/TicketConfirmPage.jsx
 // Step 2: User confirms how many tickets of each type to actually purchase
 // (can reduce from what was selected, but not exceed it)
+import { dayAndMonth } from '../utils/showDates';
 import { useState, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { optimizeCloudinaryUrl } from '../utils/movieUtils';
@@ -13,7 +14,7 @@ const formatCOP = (n) => `$${Number(n).toLocaleString('es-CO')}`;
 const formatDate = (dateStr) => {
   if (!dateStr) return '';
   try {
-    return new Date(dateStr).toLocaleDateString('es-CO', { month: 'short', day: 'numeric' });
+    return dayAndMonth(dateStr);
   } catch { return dateStr; }
 };
 

@@ -5,27 +5,25 @@ import { Pause, Play } from 'lucide-react';
 import FlapText from '../board/FlapText';
 import { useMovieShowtimes } from '../../hooks/useMovieShowtimes';
 import { optimizeCloudinaryUrl } from '../../utils/movieUtils';
+import { shortDay } from '../../utils/showDates';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 const statusOf = (m: any) =>
   m.is_presale ? 'PREVENTA' : m.status === 'coming_soon' ? 'PRÓXIMAMENTE' : 'EN CARTELERA';
 
-// Próxima función real de hoy (la primera con sillas a partir de ahora).
+// Próxima función con sillas: de hoy o, si ya no quedan, del siguiente día.
 const NextDeparture = ({ movieId, upcoming }: { movieId: number | string; upcoming: boolean }) => {
   const { showtimes, loading } = useMovieShowtimes(movieId);
   if (upcoming) return null;
-  const now = new Date();
-  const nowKey = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const all = Object.values(showtimes as Record<string, any>).flatMap((t: any) =>
+  const [next] = Object.values(showtimes as Record<string, any>).flatMap((t: any) =>
     (t.times || []).map((x: any) => ({ ...x, theaterName: t.theaterName }))
   ).filter((x: any) => x.available).sort((a: any, b: any) => String(a.time).localeCompare(String(b.time)));
-  const next = all.find((x: any) => String(x.time) >= nowKey) || all[0];
   if (loading && !next) return <div className="h-[72px]" aria-hidden="true" />;
-  if (!next) return <p className="font-data text-sm text-board-mute">Hoy no hay funciones con sillas.</p>;
+  if (!next) return <p className="font-data text-sm text-board-mute">No hay funciones con sillas.</p>;
   return (
     <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1 border border-board-line2 bg-board-panel px-4 py-3" aria-live="polite">
-      <span className="font-data text-[11px] uppercase text-board-mute">Próxima función</span>
+      <span className="font-data text-[11px] uppercase text-board-mute">Próxima función · {shortDay(next.date)}</span>
       <span className="font-data text-4xl font-bold leading-none text-board-amberink">{next.time}</span>
       <span className="font-data text-sm font-bold">{next.hall_number ? `SALA ${next.hall_number}` : ''}</span>
       <span className="font-data text-sm text-board-ink2">{next.theaterName}</span>
