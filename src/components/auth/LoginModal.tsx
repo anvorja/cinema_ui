@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 import useAuth from "../../hooks/useAuth.js";
+import { authService, getErrorMessage } from '../../services/api';
 import {
   Dialog,
   DialogContent,
@@ -15,6 +16,23 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const [sendingReset, setSendingReset] = useState(false);
+
+  const handleForgotPassword = async () => {
+    const email = formData.email.trim().toLowerCase();
+    if (!email) { setErrors({ general: 'Escribe tu email y vuelve a pulsar «¿Olvidaste tu contraseña?»' }); return; }
+    setErrors({});
+    setSendingReset(true);
+    try {
+      await authService.requestPasswordReset(email);
+      toast.success('Si esa cuenta existe, te enviamos un correo para cambiar la contraseña.');
+    } catch (error) {
+      setErrors({ general: getErrorMessage(error) });
+    } finally {
+      setSendingReset(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -91,6 +109,15 @@ const LoginModal = ({ isOpen, onClose, onSwitchToRegister }) => {
               </button>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={sendingReset}
+            className="text-sm font-medium text-board-amberink hover:text-board-ink disabled:opacity-50 transition-colors"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
 
           {/* Submit */}
           <button
