@@ -100,7 +100,6 @@ const transformBackendShowtimes = (backendData) => {
       time: showtime.show_time,
       format: formatDisplayName(showtime.format),
       available: showtime.available_tickets > 0,
-      price: calculatePrice(showtime.format),
       availableSeats: showtime.available_tickets,
       capacity: showtime.capacity,
       date: showtime.show_date,
@@ -133,25 +132,3 @@ const formatDisplayName = (backendFormat) => {
   };
   return formatMap[key] || backendFormat;
 };
-
-// Función para calcular precios según formato
-const calculatePrice = (format) => {
-  if (!format) return 18000;
-  const key = format.toLowerCase().replace(/_/g, '');
-  const priceMap = {
-    '2ddubbed':      18000,
-    '2dsubtitled':   18000,
-    'twoddubbed':    18000,
-    'twodsubtitled': 18000,
-    'twod':          18000,
-    '3ddubbed':      22000,
-    '3dsubtitled':   22000,
-    'threedddubbed': 22000,
-    'threedsubtitled':22000,
-    'imax':          28000,
-    'imaxdubbed':    28000,
-    'imaxsubtitled': 28000,
-  };
-  return priceMap[key] || 18000;
-};
-
