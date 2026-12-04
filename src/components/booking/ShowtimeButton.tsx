@@ -1,7 +1,6 @@
-// src/components/booking/ShowtimeButton.jsx
-const formatPrice = (price) =>
-  new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', minimumFractionDigits: 0 }).format(price);
+import { formatCOP } from '../../utils/formatCOP';
 
+// src/components/booking/ShowtimeButton.jsx
 const formatBadge = (format) => {
   const map = {
     'IMAX':          { label: 'IMAX',  cls: 'bg-purple-500/30 text-purple-200 border-purple-400/40' },
@@ -15,7 +14,7 @@ const formatBadge = (format) => {
 const seatsColor = (n) =>
   n === 0 ? 'text-red-400' : n <= 15 ? 'text-yellow-400' : 'text-emerald-400';
 
-const ShowtimeButton = ({ showtime, onSelect, isSelected = false, disabled = false }) => {
+const ShowtimeButton = ({ showtime, price, onSelect, isSelected = false, disabled = false }: { showtime: any; price?: number; onSelect: (showtime: any) => void; isSelected?: boolean; disabled?: boolean }) => {
   const badge  = formatBadge(showtime.format);
   const sold   = !showtime.available;
   const active = !disabled && !sold;
@@ -67,7 +66,7 @@ const ShowtimeButton = ({ showtime, onSelect, isSelected = false, disabled = fal
 
       {/* Price */}
       <span className="text-[11px] font-semibold text-emerald-400 leading-none">
-        {formatPrice(showtime.price)}
+        {formatCOP(price)}
       </span>
     </button>
   );
