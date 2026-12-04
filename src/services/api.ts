@@ -159,6 +159,10 @@ export const authService = {
     return response.data;
   },
 
+  requestPasswordReset: async (email) => {
+    await api.post('/auth/password-reset/request', { email });
+  },
+
   resetPassword: async (token, newPassword) => {
     await api.post('/auth/password-reset/confirm', { token, new_password: newPassword });
   },
