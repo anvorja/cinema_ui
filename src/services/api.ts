@@ -188,12 +188,14 @@ export const userService = {
     return response.data;
   },
 
-  // Cambio de contraseña va a auth-service (dueño de credenciales)
+  // Cambio de contraseña va a auth-service (dueño de credenciales). auth cierra todas las sesiones de la cuenta y
+  // devuelve una nueva ({ access_token, refresh_token }) para seguir adentro con ella.
   changePassword: async (currentPassword, newPassword) => {
-    await api.put('/auth/password', {
+    const response = await api.put('/auth/password', {
       current_password: currentPassword,
       new_password: newPassword,
     });
+    return response.data;
   },
 
   deleteAccount: async () => {
