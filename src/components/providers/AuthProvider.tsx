@@ -273,11 +273,25 @@ const AuthProvider = ({ children }) => {
     }
   };
 
-  // Cambiar contraseña — va a auth-service (dueño de las credenciales)
+  // Cambiar contraseña — va a auth-service (dueño de las credenciales). auth cierra todas las sesiones de la cuenta
+  // (también las de otros dispositivos) y entrega una nueva: se guarda en lugar de la anterior, que ya no sirve.
   const changePassword = async (currentPassword, newPassword) => {
     try {
-      await userService.changePassword(currentPassword, newPassword);
-      return { success: true, message: 'Contraseña cambiada correctamente' };
+      const session = await userService.changePassword(currentPassword, newPassword);
+      if (session?.access_token) {
+        localStorage.setItem('cinema_token', session.access_token);
+        if (session.refresh_token) {
+          localStorage.setItem('cinema_refresh_token', session.refresh_token);
+        }
+        dispatch({
+          type: AUTH_ACTIONS.SET_USER,
+          payload: { user: state.user, token: session.access_token },
+        });
+      }
+      return {
+        success: true,
+        message: 'Contraseña cambiada. Por seguridad cerramos tu sesión en los demás dispositivos.',
+      };
     } catch (error) {
       return { success: false, error: getErrorMessage(error) };
     }
